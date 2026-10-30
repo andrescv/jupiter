@@ -1,0 +1,10 @@
+{
+  "extends": "@jupitersim/tsconfig/react.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["../../packages/ui/src/*"]
+    },
+    "types": ["vite/client", "node", "@types/wicg-file-system-access"]
+  },
+  "include": ["src", "vite.config.ts"]
+}

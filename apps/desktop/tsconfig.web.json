@@ -1,0 +1,8 @@
+{
+  "extends": "@jupitersim/tsconfig/react.json",
+  "compilerOptions": {
+    "paths": { "@/*": ["../../packages/ui/src/*"], "@shared/*": ["./src/shared/*"] },
+    "types": ["vite/client"]
+  },
+  "include": ["src/renderer", "src/shared"]
+}

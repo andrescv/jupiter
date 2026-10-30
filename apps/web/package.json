@@ -4,5 +4,28 @@
   "private": true,
   "license": "GPL-3.0",
   "type": "module",
-  "scripts": {}
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "bun test --passWithNoTests"
+  },
+  "dependencies": {
+    "@jupitersim/ui": "workspace:*",
+    "idb-keyval": "^6.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@jupitersim/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.0",
+    "vite": "^8.3.5",
+    "@types/wicg-file-system-access": "^2023.10.6"
+  }
 }

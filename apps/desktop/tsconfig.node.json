@@ -1,0 +1,8 @@
+{
+  "extends": "@jupitersim/tsconfig/electron-main.json",
+  "compilerOptions": {
+    "paths": { "@shared/*": ["./src/shared/*"] },
+    "types": ["node", "electron-vite/node"]
+  },
+  "include": ["src/main", "src/preload", "src/shared", "electron.vite.config.ts", "scripts"]
+}

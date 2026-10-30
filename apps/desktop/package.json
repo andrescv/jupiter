@@ -3,5 +3,42 @@
   "version": "4.0.0",
   "private": true,
   "license": "GPL-3.0",
-  "scripts": {}
+  "description": "Jupiter RISC-V Assembler & Runtime Simulator",
+  "author": {
+    "name": "Andrés Castellanos",
+    "email": "me@andrescv.dev"
+  },
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
+    "test": "bun test --passWithNoTests",
+    "stage": "bun scripts/stage.ts",
+    "dist:mac": "bun run build && bun run stage && electron-builder --mac --arm64 --x64 --projectDir release/stage --config electron-builder.yml",
+    "dist:win": "bun run build && bun run stage && electron-builder --win --x64 --arm64 --projectDir release/stage --config electron-builder.yml",
+    "dist:linux": "bun run build && bun run stage && electron-builder --linux --x64 --projectDir release/stage --config electron-builder.yml",
+    "dist:dir": "bun run build && bun run stage && electron-builder --dir --projectDir release/stage --config electron-builder.yml",
+    "smoke": "bun scripts/smoke.ts"
+  },
+  "dependencies": {
+    "@jupitersim/ui": "workspace:*",
+    "electron-store": "^12.0.0",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@jupitersim/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "electron": "45.2.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.0",
+    "vite": "^8.3.5"
+  }
 }
