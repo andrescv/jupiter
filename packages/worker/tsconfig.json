@@ -1,0 +1,1 @@
+{ "extends": "@jupitersim/tsconfig/bun.json", "include": ["src", "test", "bench"] }

@@ -1,0 +1,8 @@
+{
+  "name": "@jupitersim/ui",
+  "version": "4.0.0",
+  "private": true,
+  "license": "GPL-3.0",
+  "type": "module",
+  "scripts": {}
+}

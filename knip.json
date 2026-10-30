@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": ["**/components/ui/**"],
+  "workspaces": {
+    ".": { "entry": ["scripts/*.ts"] },
+    "apps/desktop": {
+      "entry": [
+        "electron.vite.config.ts",
+        "src/main/index.ts",
+        "src/preload/index.ts",
+        "src/renderer/main.tsx",
+        "scripts/*.ts"
+      ]
+    },
+    "apps/web": { "entry": ["src/main.tsx"] },
+    "apps/cli": { "entry": ["src/main.ts", "scripts/*.ts"] },
+    "packages/*": {
+      "entry": ["src/index.ts", "src/**/*.test.ts", "src/**/*.spec.tsx", "bench/*.ts"]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@jupitersim/worker",
+  "version": "4.0.0",
+  "private": true,
+  "license": "GPL-3.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@jupitersim/isa": "workspace:*",
+    "@jupitersim/asm": "workspace:*",
+    "@jupitersim/link": "workspace:*",
+    "@jupitersim/sim": "workspace:*"
+  },
+  "devDependencies": {
+    "@jupitersim/tsconfig": "workspace:*",
+    "typescript": "^5.9.0",
+    "@types/bun": "^1.3.0"
+  }
+}

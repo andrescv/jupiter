@@ -1,0 +1,6 @@
+{
+  "name": "@jupitersim/tsconfig",
+  "version": "4.0.0",
+  "private": true,
+  "license": "GPL-3.0"
+}
