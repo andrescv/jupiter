@@ -95,7 +95,7 @@ test07:
   li a1, 7
   la a0, test07_data
   flw f0, 0(a0)
-  li a3, 2147483647
+  li a3, 0xffffffff   # RISC-V spec: out-of-range positive -> 2^32 - 1 (Jupiter 3 wrongly gave 2^31 - 1)
   fcvt.wu.s a0, f0
   bne a0, a3, fail
   .data
@@ -108,7 +108,7 @@ test08:
   li a1, 8
   la a0, test08_data
   flw f0, 0(a0)
-  li a3, 2147483647
+  li a3, 0xffffffff   # RISC-V spec: out-of-range positive -> 2^32 - 1 (Jupiter 3 wrongly gave 2^31 - 1)
   fcvt.wu.s a0, f0
   bne a0, a3, fail
   .data
@@ -134,7 +134,7 @@ test10:
   li a1, 10
   la a0, test10_data
   flw f0, 0(a0)
-  li a3, 2147483647
+  li a3, 0x80000000   # 2147483648.0 converts exactly to unsigned 2^31 (Jupiter 3 wrongly gave 2^31 - 1)
   fcvt.wu.s a0, f0
   bne a0, a3, fail
   .data

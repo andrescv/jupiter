@@ -1,1 +1,4 @@
-{ "extends": "@jupitersim/tsconfig/bun.json", "include": ["src", "test", "bench"] }
+{
+  "extends": "@jupitersim/tsconfig/bun.json",
+  "include": ["src", "scripts"]
+}

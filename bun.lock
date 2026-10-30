@@ -44,6 +44,7 @@
         "@jupitersim/isa": "workspace:*",
       },
       "devDependencies": {
+        "@jupitersim/link": "workspace:*",
         "@jupitersim/tsconfig": "workspace:*",
         "@types/bun": "^1.3.0",
         "typescript": "^5.9.0",

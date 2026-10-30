@@ -21,7 +21,6 @@ const OP_LOAD = 0x03;
 const OP_STORE = 0x23;
 const OP_IMM = 0x13;
 const OP_OP = 0x33;
-const OP_SYSTEM = 0x73;
 
 const RRR = F_WRITES_RD | F_READS_RS1 | F_READS_RS2;
 const RRI = F_WRITES_RD | F_READS_RS1;

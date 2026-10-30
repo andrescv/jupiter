@@ -16,6 +16,7 @@ export {
 export * from './disasm.ts';
 export * from './encode.ts';
 export * from './fields.ts';
+export * from './float.ts';
 export * from './memmap.ts';
 export * from './registers.ts';
 export { AQ, RD, RL, RM, RS1, RS2, RS3 } from './table/helpers.ts';
