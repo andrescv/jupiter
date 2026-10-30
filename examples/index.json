@@ -1,0 +1,51 @@
+[
+  {
+    "file": "hello.s",
+    "title": "Hello, RISC-V",
+    "topic": "basics",
+    "difficulty": 1,
+    "description": "Print a string with an environment call and exit cleanly."
+  },
+  {
+    "file": "loops_sum.s",
+    "title": "Loops: sum 1..n",
+    "topic": "control flow",
+    "difficulty": 1,
+    "description": "Read a number from the console and add up 1 through n with a counted loop."
+  },
+  {
+    "file": "arrays.s",
+    "title": "Array traversal",
+    "topic": "memory",
+    "difficulty": 2,
+    "description": "Walk a .word array with a pointer, printing each element and the total."
+  },
+  {
+    "file": "strings.s",
+    "title": "Strings: length and reverse",
+    "topic": "memory",
+    "difficulty": 2,
+    "description": "Measure a NUL-terminated string and reverse it in place with byte loads and stores."
+  },
+  {
+    "file": "functions.s",
+    "title": "Functions and the stack",
+    "topic": "calling convention",
+    "difficulty": 3,
+    "description": "call/ret with a stack frame that saves ra and callee-saved registers."
+  },
+  {
+    "file": "fibonacci.s",
+    "title": "Fibonacci",
+    "topic": "control flow",
+    "difficulty": 2,
+    "description": "Compute the n-th Fibonacci number iteratively from console input."
+  },
+  {
+    "file": "float.s",
+    "title": "Floating point",
+    "topic": "F extension",
+    "difficulty": 3,
+    "description": "Load single-precision values, add and multiply them, and print the results."
+  }
+]

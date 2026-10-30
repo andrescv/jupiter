@@ -35,14 +35,14 @@ export interface AppInfo {
 /** invoke channels: name -> [args, result] */
 export interface Invokes {
   'fs:readText': [[id: string], string];
-  'fs:writeText': [[id: string, text: string], void];
+  'fs:writeText': [[id: string, text: string], undefined];
   'fs:readDir': [[id: string], DirEntry[]];
   'fs:create': [[dir: string, name: string], string];
   'fs:mkdir': [[dir: string, name: string], string];
   'fs:rename': [[id: string, newName: string], string];
-  'fs:remove': [[id: string], void];
-  'fs:watch': [[id: string], void];
-  'fs:unwatch': [[id: string], void];
+  'fs:remove': [[id: string], undefined];
+  'fs:watch': [[id: string], undefined];
+  'fs:unwatch': [[id: string], undefined];
   'dialog:openFiles': [[], string[]];
   'dialog:openFolder': [[], string | null];
   'dialog:saveFile': [[suggested: string, text: string], string | null];
@@ -59,18 +59,18 @@ export interface Invokes {
     number,
   ];
   'settings:load': [[], Partial<Settings>];
-  'settings:save': [[settings: Settings], void];
+  'settings:save': [[settings: Settings], undefined];
   'theme:systemDark': [[], boolean];
-  'theme:apply': [[pref: ThemePref], void];
+  'theme:apply': [[pref: ThemePref], undefined];
   'app:info': [[], AppInfo];
-  'app:openExternal': [[url: string], void];
-  'app:ready': [[], void];
-  'window:setTitle': [[title: string], void];
-  'window:setEdited': [[edited: boolean], void];
-  'menu:setState': [[state: MenuState], void];
-  'updater:check': [[], void];
-  'updater:download': [[], void];
-  'updater:install': [[], void];
+  'app:openExternal': [[url: string], undefined];
+  'app:ready': [[], undefined];
+  'window:setTitle': [[title: string], undefined];
+  'window:setEdited': [[edited: boolean], undefined];
+  'menu:setState': [[state: MenuState], undefined];
+  'updater:check': [[], undefined];
+  'updater:download': [[], undefined];
+  'updater:install': [[], undefined];
 }
 
 /** event channels main -> renderer */

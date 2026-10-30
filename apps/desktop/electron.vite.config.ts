@@ -9,6 +9,8 @@ export default defineConfig({
       outDir: 'out/main',
       sourcemap: true,
       minify: true,
+      // Inline electron-store/electron-updater: the packaged app ships no node_modules (see scripts/stage.ts).
+      externalizeDeps: false,
       rollupOptions: { external: ['electron'], output: { format: 'cjs' } },
       lib: { entry: resolve(__dirname, 'src/main/index.ts') },
     },
@@ -18,6 +20,7 @@ export default defineConfig({
     build: {
       outDir: 'out/preload',
       sourcemap: true,
+      externalizeDeps: false,
       rollupOptions: { external: ['electron'], output: { format: 'cjs' } },
       lib: { entry: resolve(__dirname, 'src/preload/index.ts') },
     },

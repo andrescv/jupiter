@@ -2,37 +2,124 @@ name: CI
 
 on:
   push:
-    branches: [next]
+    branches: [main, electron]
   pull_request:
-    branches: [next]
+    branches: [main, electron]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI_SKIP_ELECTRON: '1'
 
 jobs:
-  ci:
-    name: CI
+  check:
+    name: Lint, typecheck, test, web, CLI
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source code
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      - name: Use Node 16.x
-        uses: actions/setup-node@v2
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: '16.x'
+          bun-version: '1.4'
 
-      - name: Installing dependencies
-        run: npm ci
-
-      - name: Linting
-        run: npm run lint
-
-      - name: Coverage
-        run: npm run coverage
-
-      - name: Upload Assembler Coverage
-        uses: codecov/codecov-action@v3
+      - uses: actions/setup-node@v4
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          directory: ./packages/jupiter-asm/coverage
-          flags: asm
-          fail_ci_if_error: true
-          verbose: true
+          node-version: '22'
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Unit tests
+        run: bun run test
+
+      - name: Build web app
+        run: bun run --filter @jupitersim/web build
+
+      - name: Compile CLI (linux-x64)
+        run: bun run --filter @jupitersim/cli compile:host
+
+      - name: Conformance tests through the compiled CLI
+        run: apps/cli/dist/jupiter-linux-x64 test tests/riscv-tests
+
+      - name: Benchmark
+        run: bun packages/sim/bench/loop.bench.ts
+
+  desktop:
+    name: Desktop (${{ matrix.os }})
+    needs: check
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'windows-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    env:
+      CI_SKIP_ELECTRON: ''
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Electron binaries
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/electron
+            ~/.cache/electron-builder
+            ~/AppData/Local/electron/Cache
+            ~/AppData/Local/electron-builder/Cache
+            ~/Library/Caches/electron
+            ~/Library/Caches/electron-builder
+          key: electron-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Ensure the Electron binary is present
+        run: bun run ensure-electron
+
+      - name: Build unpacked app
+        run: bun run --filter @jupitersim/desktop dist:dir
+
+      - name: Smoke test (macOS)
+        if: runner.os == 'macOS'
+        working-directory: apps/desktop
+        run: bun scripts/smoke.ts --app=release/dist/mac-arm64/Jupiter.app/Contents/MacOS/Jupiter
+
+      - name: Smoke test (Linux)
+        if: runner.os == 'Linux'
+        working-directory: apps/desktop
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+          xvfb-run -a bun scripts/smoke.ts --app=release/dist/linux-unpacked/jupiter
+
+      - name: Smoke test (Windows)
+        if: runner.os == 'Windows'
+        working-directory: apps/desktop
+        run: bun scripts/smoke.ts --app=release/dist/win-unpacked/Jupiter.exe
+
+      - name: Upload unpacked app
+        uses: actions/upload-artifact@v4
+        with:
+          name: jupiter-unpacked-${{ matrix.os }}
+          path: |
+            apps/desktop/release/dist/*/
+            !apps/desktop/release/dist/**/*.map
+          if-no-files-found: error
+          retention-days: 7

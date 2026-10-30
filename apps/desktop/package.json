@@ -13,13 +13,13 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
-    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
-    "test": "bun test --passWithNoTests",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json && tsc -p tsconfig.scripts.json",
+    "test": "bun test --pass-with-no-tests",
     "stage": "bun scripts/stage.ts",
-    "dist:mac": "bun run build && bun run stage && electron-builder --mac --arm64 --x64 --projectDir release/stage --config electron-builder.yml",
-    "dist:win": "bun run build && bun run stage && electron-builder --win --x64 --arm64 --projectDir release/stage --config electron-builder.yml",
-    "dist:linux": "bun run build && bun run stage && electron-builder --linux --x64 --projectDir release/stage --config electron-builder.yml",
-    "dist:dir": "bun run build && bun run stage && electron-builder --dir --projectDir release/stage --config electron-builder.yml",
+    "dist:mac": "bun scripts/dist.ts mac",
+    "dist:win": "bun scripts/dist.ts win",
+    "dist:linux": "bun scripts/dist.ts linux",
+    "dist:dir": "bun scripts/dist.ts dir",
     "smoke": "bun scripts/smoke.ts"
   },
   "dependencies": {
@@ -39,6 +39,7 @@
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.0",
-    "vite": "^8.3.5"
+    "vite": "^8.3.5",
+    "@types/bun": "^1.3.0"
   }
 }

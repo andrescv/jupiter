@@ -36,6 +36,8 @@ interface WorkspaceState {
   newFile(): Tab;
   setText(id: FileId, text: string): void;
   closeTab(id: FileId): void;
+  /** Re-key an open tab after its file was renamed/moved on disk (keeps the buffer and dirty state). */
+  renameTab(oldId: FileId, newId: FileId, name: string): void;
   activate(id: FileId): void;
   save(id: FileId): Promise<boolean>;
   saveAs(id: FileId): Promise<boolean>;
@@ -108,6 +110,15 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
     let active = get().activeTab;
     if (active === id) active = next[Math.min(idx, next.length - 1)]?.id ?? null;
     set({ tabs: next, activeTab: active });
+  },
+
+  renameTab(oldId, newId, name) {
+    set({
+      tabs: get().tabs.map((t) =>
+        t.id === oldId ? { ...t, id: newId, name, untitled: false } : t,
+      ),
+      activeTab: get().activeTab === oldId ? newId : get().activeTab,
+    });
   },
 
   activate(id) {

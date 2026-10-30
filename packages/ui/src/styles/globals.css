@@ -1,6 +1,6 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
-@import '@fontsource-variable/jetbrains-mono';
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -161,8 +161,8 @@
   --color-field-imm: var(--field-imm);
   --color-field-funct: var(--field-funct);
   --color-field-other: var(--field-other);
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 @layer base {
@@ -197,6 +197,6 @@
     color: inherit;
   }
 }
-[data-changed='true'] {
+[data-changed="true"] {
   animation: jupiter-flash 900ms ease-out;
 }

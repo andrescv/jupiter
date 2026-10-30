@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "bun test --passWithNoTests"
+    "test": "bun test --pass-with-no-tests"
   },
   "dependencies": {
     "@jupitersim/ui": "workspace:*",
