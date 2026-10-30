@@ -5,16 +5,15 @@ import { DEFAULT_SETTINGS, type Entry, type Platform, type Settings } from './pl
 /** A Worker-compatible object that routes messages to a WorkerMain on the same thread. */
 export class InProcessWorker {
   onmessage: ((e: { data: unknown }) => void) | null = null;
-  private readonly main: WorkerMain;
+  private readonly uiSide: { onmessage: ((e: { data: unknown }) => void) | null };
   constructor() {
     const workerSide = {
       postMessage: (m: unknown) => queueMicrotask(() => this.onmessage?.({ data: m })),
       onmessage: null as ((e: { data: unknown }) => void) | null,
     };
-    this.main = new WorkerMain(workerSide, (fn) => queueMicrotask(fn));
+    new WorkerMain(workerSide, (fn) => queueMicrotask(fn));
     this.uiSide = workerSide;
   }
-  private readonly uiSide: { onmessage: ((e: { data: unknown }) => void) | null };
   postMessage(m: unknown): void {
     queueMicrotask(() => this.uiSide.onmessage?.({ data: m }));
   }
