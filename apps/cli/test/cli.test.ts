@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dir, '../../..');
@@ -32,8 +34,15 @@ describe('jupiter CLI', () => {
     const r = run(['asm', 'tests/others/test.s', 'tests/others/print.s']);
     expect(r.code).toBe(0);
     expect(r.out).toContain('0x00010000  0x0bb00513  addi a0, zero, 187');
-    const d = run(['asm', '--dump-code', '/dev/stdout', 'tests/riscv-tests/add.s']);
-    expect(d.out.split('\n')[0]).toBe('0x00100593');
+    const dir = mkdtempSync(join(tmpdir(), 'jupiter-cli-'));
+    try {
+      const out = join(dir, 'code.hex');
+      const d = run(['asm', '--dump-code', out, 'tests/riscv-tests/add.s']);
+      expect(d.code).toBe(0);
+      expect(readFileSync(out, 'utf8').split('\n')[0]).toBe('0x00100593');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   test('reports assembler errors with exit code 1', () => {
