@@ -1,4 +1,4 @@
-/** Jupiter 3 environment calls (a0 = call number). */
+/** Environment calls: call number in a7, arguments in a0.., results in a0 (a1 for `time`). */
 import { javaFloatToString, parseJavaFloat, parseJavaInt, toBin32, toHex8 } from './format.ts';
 import type { SimulatorHost } from './host.ts';
 import type { Machine } from './machine.ts';
@@ -41,7 +41,7 @@ export const ECALL_NAMES: ReadonlyMap<number, string> = new Map(
 const A0 = 10;
 const A1 = 11;
 const A2 = 12;
-const A3 = 13;
+const A7 = 17;
 const FA0 = 10;
 
 /** Mulberry32: small seedable PRNG so programs reproduce across runs. */
@@ -163,16 +163,16 @@ export class EcallHandler {
   handle(): void {
     const m = this.m;
     const x = m.x;
-    const code = x[A0]!;
+    const code = x[A7]!;
     switch (code) {
       case ECALL.PRINT_INT:
-        this.print(String(x[A1]));
+        this.print(String(x[A0]));
         break;
       case ECALL.PRINT_FLOAT:
         this.print(javaFloatToString(m.getF32(FA0)));
         break;
       case ECALL.PRINT_STRING:
-        this.print(this.readCString(x[A1]!));
+        this.print(this.readCString(x[A0]!));
         break;
       case ECALL.READ_INT: {
         const line = this.readLine();
@@ -199,8 +199,8 @@ export class EcallHandler {
       case ECALL.READ_STRING: {
         const line = this.readLine();
         if (line === null) return;
-        let buf = x[A1]!;
-        const length = Math.max(x[A2]! - 1, 0);
+        let buf = x[A0]!;
+        const length = Math.max(x[A1]! - 1, 0);
         const n = Math.min(length, line.length);
         for (let i = 0; i < n; i++) {
           m.mem.storeByte(buf, line.charCodeAt(i) & 0xff);
@@ -210,7 +210,7 @@ export class EcallHandler {
         break;
       }
       case ECALL.SBRK: {
-        const n = x[A1]!;
+        const n = x[A0]!;
         if (n < 0) {
           m.runtimeError('ecall: number of bytes should be >= 0');
           return;
@@ -226,7 +226,7 @@ export class EcallHandler {
         m.stop = STOP_HALT;
         break;
       case ECALL.PRINT_CHAR:
-        this.print(String.fromCodePoint(x[A1]! & 0x1fffff));
+        this.print(String.fromCodePoint(x[A0]! & 0x1fffff));
         break;
       case ECALL.READ_CHAR: {
         const c = this.readChar();
@@ -235,14 +235,14 @@ export class EcallHandler {
         break;
       }
       case ECALL.OPEN: {
-        const path = this.readCString(x[A1]!);
-        m.setX(A0, this.vfs.open(path, x[A2]!));
+        const path = this.readCString(x[A0]!);
+        m.setX(A0, this.vfs.open(path, x[A1]!));
         break;
       }
       case ECALL.READ: {
-        const fd = x[A1]!;
-        let buf = x[A2]!;
-        const n = x[A3]!;
+        const fd = x[A0]!;
+        let buf = x[A1]!;
+        const n = x[A2]!;
         if (n <= 0) {
           m.runtimeError('ecall: number of bytes should be > 0');
           return;
@@ -267,9 +267,9 @@ export class EcallHandler {
         break;
       }
       case ECALL.WRITE: {
-        const fd = x[A1]!;
-        const buf = x[A2]!;
-        const n = x[A3]!;
+        const fd = x[A0]!;
+        const buf = x[A1]!;
+        const n = x[A2]!;
         if (n <= 0) {
           m.runtimeError('ecall: number of bytes should be > 0');
           return;
@@ -292,17 +292,17 @@ export class EcallHandler {
         break;
       }
       case ECALL.CLOSE:
-        m.setX(A0, this.vfs.close(x[A1]!));
+        m.setX(A0, this.vfs.close(x[A0]!));
         break;
       case ECALL.EXIT2:
-        this.exitCode = x[A1]!;
+        this.exitCode = x[A0]!;
         m.stop = STOP_HALT;
         break;
       case ECALL.LSEEK:
-        m.setX(A0, this.vfs.lseek(x[A1]!, x[A2]!, x[A3]!));
+        m.setX(A0, this.vfs.lseek(x[A0]!, x[A1]!, x[A2]!));
         break;
       case ECALL.SLEEP: {
-        const ms = x[A1]!;
+        const ms = x[A0]!;
         if (ms < 0) {
           m.runtimeError('ecall: milliseconds should be >= 0');
           return;
@@ -312,7 +312,7 @@ export class EcallHandler {
       }
       case ECALL.CWD: {
         const path = this.host.cwd();
-        let buf = x[A1]!;
+        let buf = x[A0]!;
         for (let i = 0; i < path.length; i++) {
           m.mem.storeByte(buf, path.charCodeAt(i) & 0xff);
           buf = (buf + 1) | 0;
@@ -327,23 +327,23 @@ export class EcallHandler {
         break;
       }
       case ECALL.PRINT_HEX:
-        this.print(toHex8(x[A1]!));
+        this.print(toHex8(x[A0]!));
         break;
       case ECALL.PRINT_BIN:
-        this.print(toBin32(x[A1]!));
+        this.print(toBin32(x[A0]!));
         break;
       case ECALL.PRINT_USGN:
-        this.print(String(x[A1]! >>> 0));
+        this.print(String(x[A0]! >>> 0));
         break;
       case ECALL.SET_SEED:
-        this.rng.seed(x[A1]!);
+        this.rng.seed(x[A0]!);
         break;
       case ECALL.RAND_INT:
         m.setX(A0, this.rng.nextInt());
         break;
       case ECALL.RAND_INT_RNG: {
-        const min = x[A1]!;
-        const max = x[A2]!;
+        const min = x[A0]!;
+        const max = x[A1]!;
         const range = (max - min + 1) | 0;
         m.setX(A0, range <= 0 ? min : (min + this.rng.nextBounded(range)) | 0);
         break;

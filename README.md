@@ -106,35 +106,35 @@ The program's exit code (from `ecall` 10 or 17) is passed through. Jupiter exits
 
 ## Environment calls
 
-Programs talk to the host through `ecall`, with the call number in `a0`. The numbers and conventions are the same as in Jupiter 3.
+Programs talk to the host through `ecall`, with the call number in `a7` and arguments in `a0`, `a1`, `a2` (or `fa0` for floats), as in RARS, Spike and QEMU. The call numbers are the same as in Jupiter 3, which read the number from `a0` and arguments from `a1` on; move each register down by one when porting old programs.
 
-| `a0` | Name | Arguments | Result |
+| `a7` | Name | Arguments | Result |
 | ---: | --- | --- | --- |
-| 1 | `print_int` | `a1` = integer | |
+| 1 | `print_int` | `a0` = integer | |
 | 2 | `print_float` | `fa0` = float | |
-| 4 | `print_string` | `a1` = address of a NUL-terminated string | |
+| 4 | `print_string` | `a0` = address of a NUL-terminated string | |
 | 5 | `read_int` | | `a0` = integer read |
 | 6 | `read_float` | | `fa0` = float read |
-| 8 | `read_string` | `a1` = buffer, `a2` = buffer size | reads up to `a2 - 1` chars and NUL-terminates |
-| 9 | `sbrk` | `a1` = bytes (≥ 0) | `a0` = address of the new block (4-byte aligned) |
+| 8 | `read_string` | `a0` = buffer, `a1` = buffer size | reads up to `a2 - 1` chars and NUL-terminates |
+| 9 | `sbrk` | `a0` = bytes (≥ 0) | `a0` = address of the new block (4-byte aligned) |
 | 10 | `exit` | | exit code 0 |
-| 11 | `print_char` | `a1` = character | |
+| 11 | `print_char` | `a0` = character | |
 | 12 | `read_char` | | `a0` = character read |
-| 13 | `open` | `a1` = path, `a2` = flags | `a0` = file descriptor or -1 |
-| 14 | `read` | `a1` = fd, `a2` = buffer, `a3` = count | `a0` = bytes read or -1 |
-| 15 | `write` | `a1` = fd, `a2` = buffer, `a3` = count | `a0` = bytes written or -1 |
-| 16 | `close` | `a1` = fd | `a0` = 0 or -1 |
-| 17 | `exit2` | `a1` = exit code | |
-| 18 | `lseek` | `a1` = fd, `a2` = offset, `a3` = whence | `a0` = new offset or -1 |
-| 19 | `sleep` | `a1` = milliseconds | |
-| 20 | `cwd` | `a1` = buffer | writes the working directory, NUL-terminated |
+| 13 | `open` | `a0` = path, `a1` = flags | `a0` = file descriptor or -1 |
+| 14 | `read` | `a0` = fd, `a1` = buffer, `a2` = count | `a0` = bytes read or -1 |
+| 15 | `write` | `a0` = fd, `a1` = buffer, `a2` = count | `a0` = bytes written or -1 |
+| 16 | `close` | `a0` = fd | `a0` = 0 or -1 |
+| 17 | `exit2` | `a0` = exit code | |
+| 18 | `lseek` | `a0` = fd, `a1` = offset, `a2` = whence | `a0` = new offset or -1 |
+| 19 | `sleep` | `a0` = milliseconds | |
+| 20 | `cwd` | `a0` = buffer | writes the working directory, NUL-terminated |
 | 21 | `time` | | `a0` = low word, `a1` = high word of milliseconds since the epoch |
-| 22 | `print_hex` | `a1` = integer | prints `0x` + 8 hex digits |
-| 23 | `print_bin` | `a1` = integer | prints `0b` + 32 bits |
-| 24 | `print_usgn` | `a1` = integer | prints it unsigned |
-| 25 | `set_seed` | `a1` = seed | |
+| 22 | `print_hex` | `a0` = integer | prints `0x` + 8 hex digits |
+| 23 | `print_bin` | `a0` = integer | prints `0b` + 32 bits |
+| 24 | `print_usgn` | `a0` = integer | prints it unsigned |
+| 25 | `set_seed` | `a0` = seed | |
 | 26 | `rand_int` | | `a0` = random integer |
-| 27 | `rand_int_rng` | `a1` = min, `a2` = max | `a0` = random integer in `[min, max]` |
+| 27 | `rand_int_rng` | `a0` = min, `a1` = max | `a0` = random integer in `[min, max]` |
 | 28 | `rand_float` | | `fa0` = random float in `[0, 1)` |
 
 File descriptors 0, 1 and 2 are stdin, stdout and stderr.

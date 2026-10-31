@@ -11,10 +11,10 @@ const FIB = `.globl __start
 msg: .asciz "n="
 .text
 __start:
-  li a0, 4
-  la a1, msg
+  li a7, 4
+  la a0, msg
   ecall
-  li a0, 5
+  li a7, 5
   ecall
   mv t3, a0
   li t0, 0
@@ -27,10 +27,10 @@ loop:
   addi t3, t3, -1
   j loop
 done:
-  li a0, 1
-  mv a1, t0
+  li a7, 1
+  mv a0, t0
   ecall
-  li a0, 10
+  li a7, 10
   ecall
 `;
 

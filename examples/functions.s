@@ -17,17 +17,17 @@ __start:
   call hypot2       # a0 = 3*3 + 4*4
 
   mv s0, a0
-  li a0, 4
-  la a1, msg
+  li a7, 4
+  la a0, msg
   ecall
-  li a0, 1
-  mv a1, s0
+  li a7, 1
+  mv a0, s0
   ecall
-  li a0, 11
-  li a1, '\n'
+  li a7, 11
+  li a0, '\n'
   ecall
 
-  li a0, 10
+  li a7, 10
   ecall
 
 # int square(int x) { return x * x; }  -- a leaf function: no stack frame needed

@@ -2,14 +2,17 @@
 import { bits as bf } from './bits.ts';
 import type { ImmKind, Instr, OperandValues } from './types.ts';
 
+/** I-type: 12-bit signed immediate in bits 31..20. */
 export function encImmI(imm: number): number {
   return (imm & 0xfff) << 20;
 }
 
+/** S-type: 12-bit immediate split as imm[11:5] in 31..25 and imm[4:0] in 11..7. */
 export function encImmS(imm: number): number {
   return (((imm >> 5) & 0x7f) << 25) | ((imm & 0x1f) << 7);
 }
 
+/** B-type: 13-bit even branch offset scattered over bits 31, 30..25, 11..8 and 7. */
 export function encImmB(imm: number): number {
   return (
     (((imm >> 12) & 1) << 31) |
@@ -24,6 +27,7 @@ export function encImmU(imm: number): number {
   return imm & 0xfffff000;
 }
 
+/** J-type: 21-bit even jump offset scattered over bits 31, 30..21, 20 and 19..12. */
 export function encImmJ(imm: number): number {
   return (
     (((imm >> 20) & 1) << 31) |
@@ -33,6 +37,7 @@ export function encImmJ(imm: number): number {
   );
 }
 
+/** Pack `imm` into its field(s) for the given immediate kind; 0 for kinds with no immediate. */
 export function encImm(kind: ImmKind, imm: number): number {
   switch (kind) {
     case 'I':

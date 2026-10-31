@@ -48,6 +48,7 @@
     "build": "bun run --filter '*' build",
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "biome check .",
+    "lint:fix": "biome check --write .",
     "icons": "bun scripts/icon/generate.ts && bun scripts/icon/render.ts",
     "fmt": "biome format --write .",
     "knip": "knip",

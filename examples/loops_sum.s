@@ -11,11 +11,11 @@ result: .asciz "Sum 1..n = "
 
 .text
 __start:
-  li a0, 4
-  la a1, prompt
+  li a7, 4
+  la a0, prompt
   ecall
 
-  li a0, 5          # ecall 5: read an integer into a0
+  li a7, 5          # ecall 5: read an integer into a0
   ecall
   mv t0, a0         # t0 = n
   li t1, 0          # t1 = running sum
@@ -28,15 +28,15 @@ loop:
   j loop
 
 done:
-  li a0, 4
-  la a1, result
+  li a7, 4
+  la a0, result
   ecall
-  li a0, 1          # ecall 1: print integer in a1
-  mv a1, t1
+  li a7, 1          # ecall 1: print integer in a0
+  mv a0, t1
   ecall
-  li a0, 11         # ecall 11: print character in a1
-  li a1, '\n'
+  li a7, 11         # ecall 11: print character in a0
+  li a0, '\n'
   ecall
 
-  li a0, 10
+  li a7, 10
   ecall

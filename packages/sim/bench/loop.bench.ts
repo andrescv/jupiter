@@ -15,7 +15,7 @@ loop:
   xor t1, t1, t3
   addi t0, t0, -1
   bnez t0, loop
-  li a0, 10
+  li a7, 10
   ecall
 .data
 buf: .word 0`;

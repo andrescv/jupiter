@@ -401,9 +401,10 @@ test28:
   bne x0, x29, fail
 
 success:
-  li a0, 10
+  li a7, 10
   ecall
 
 fail:
-  li a0, 17
+  mv a0, a1         # exit code = failing test number
+  li a7, 17
   ecall

@@ -5,9 +5,11 @@ import type { Decoded, ImmKind, Instr } from './types.ts';
 export function decImmI(w: number): number {
   return w >> 20;
 }
+
 export function decImmS(w: number): number {
   return ((w >> 25) << 5) | ((w >>> 7) & 0x1f);
 }
+
 export function decImmB(w: number): number {
   return (
     ((w >> 31) << 12) |
@@ -16,9 +18,11 @@ export function decImmB(w: number): number {
     (((w >>> 8) & 0xf) << 1)
   );
 }
+
 export function decImmU(w: number): number {
   return w & 0xfffff000;
 }
+
 export function decImmJ(w: number): number {
   return ((w >> 31) << 20) | (w & 0xff000) | (((w >>> 20) & 1) << 11) | (((w >>> 21) & 0x3ff) << 1);
 }
@@ -131,5 +135,11 @@ export function decodeWith(
   }
   const ins = findEntry32(d, word);
   if (ins === null) return null;
-  return { id: ins.id, entryId: ins.id, len: 4, a: decA(word), imm: decImm(ins.imm, word) };
+  return {
+    id: ins.id,
+    entryId: ins.id,
+    len: 4,
+    a: decA(word),
+    imm: decImm(ins.imm, word),
+  };
 }

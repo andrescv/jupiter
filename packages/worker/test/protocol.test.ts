@@ -19,10 +19,10 @@ const FIB = `.globl __start
 msg: .asciz "n="
 .text
 __start:
-  li a0, 4
-  la a1, msg
+  li a7, 4
+  la a0, msg
   ecall
-  li a0, 5
+  li a7, 5
   ecall
   mv t3, a0
   li t0, 0
@@ -35,10 +35,10 @@ loop:
   addi t3, t3, -1
   j loop
 done:
-  li a0, 1
-  mv a1, t0
+  li a7, 1
+  mv a0, t0
   ecall
-  li a0, 10
+  li a7, 10
   ecall
 `;
 
@@ -82,15 +82,15 @@ describe('worker protocol', () => {
     let s = await client.request('load');
     s = await client.request('step');
     expect(s.pc).toBe(0x10004);
-    expect(s.x[10]).toBe(4);
+    expect(s.x[17]).toBe(4);
     const delta = await client.request('delta');
-    expect(delta?.x).toEqual([{ index: 10, old: 0, new: 4 }]);
+    expect(delta?.x).toEqual([{ index: 17, old: 0, new: 4 }]);
     const d = await client.request('decode', { pc: 0x10000 });
-    expect(d?.text).toBe('addi a0, zero, 4');
+    expect(d?.text).toBe('addi a7, zero, 4');
     expect(d?.source?.pseudoOf).toBe('li');
     s = await client.request('stepBack');
     expect(s.pc).toBe(0x10000);
-    expect(s.x[10]).toBe(0);
+    expect(s.x[17]).toBe(0);
     s = await client.request('breakpoint', { op: 'add', pc: 0x10010 });
     expect(s.breakpoints).toEqual([0x10010]);
     const stopped = new Promise<number>((resolve) =>

@@ -18,31 +18,31 @@ __start:
   call strlen
   mv s0, a0         # s0 = length
 
-  li a0, 4
-  la a1, len_msg
+  li a7, 4
+  la a0, len_msg
   ecall
-  li a0, 1
-  mv a1, s0
+  li a7, 1
+  mv a0, s0
   ecall
-  li a0, 11
-  li a1, '\n'
+  li a7, 11
+  li a0, '\n'
   ecall
 
   la a0, text
   mv a1, s0
   call reverse
 
-  li a0, 4
-  la a1, rev_msg
+  li a7, 4
+  la a0, rev_msg
   ecall
-  li a0, 4
-  la a1, text
+  li a7, 4
+  la a0, text
   ecall
-  li a0, 11
-  li a1, '\n'
+  li a7, 11
+  li a0, '\n'
   ecall
 
-  li a0, 10
+  li a7, 10
   ecall
 
 # int strlen(const char *s)

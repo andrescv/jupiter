@@ -39,7 +39,7 @@ describe('riscv-tests conformance', () => {
       const r = runToEnd(s);
       expect(stopReasonName(r), s.trap?.message ?? '').toBe('halt');
       expect(s.exitCode).toBe(0);
-      if (f === 'ecall.s') expect(host.out).toBe('0'); // print_int prints a1 (0)
+      if (f === 'ecall.s') expect(host.out).toBe('0'); // print_int prints a0 (0)
     });
   }
 

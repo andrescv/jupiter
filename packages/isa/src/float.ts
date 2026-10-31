@@ -54,16 +54,22 @@ export interface FpResult {
 // Constants
 // ---------------------------------------------------------------------------------------------
 
+/** Canonical quiet NaN patterns the F/D extensions produce (single, and double as lo/hi words). */
 export const CANONICAL_NAN_F32 = 0x7fc00000;
 export const CANONICAL_NAN_F64_LO = 0;
 export const CANONICAL_NAN_F64_HI = 0x7ff80000;
 
 /** (2 - 2^-23) * 2^127 */
 export const F32_MAX = 3.4028234663852886e38;
+/** 2^-126 */
 export const F32_MIN_NORMAL = 2 ** -126;
+/** 2^-149 */
 export const F32_MIN_SUBNORMAL = 2 ** -149;
+/** (2 - 2^-52) * 2^1023 */
 export const F64_MAX = Number.MAX_VALUE;
+/** 2^-1022 */
 export const F64_MIN_NORMAL = 2 ** -1022;
+/** 2^-1074 */
 export const F64_MIN_SUBNORMAL = 2 ** -1074;
 
 /** fclass result bits. */
@@ -111,6 +117,7 @@ export function f64ToBits(x: number): [number, number] {
   return [U32V[LO]!, U32V[HI]!];
 }
 
+/** Double from its raw `lo`/`hi` words (the result of a signalling NaN pattern is some NaN). */
 export function bitsToF64(lo: number, hi: number): number {
   U32V[LO] = lo;
   U32V[HI] = hi;
@@ -121,18 +128,22 @@ export function bitsToF64(lo: number, hi: number): number {
 // Classification
 // ---------------------------------------------------------------------------------------------
 
+/** Is the single bit pattern any NaN (exponent all ones, non-zero mantissa)? */
 export function isNaNF32Bits(bits: number): boolean {
   return (bits & 0x7f800000) === 0x7f800000 && (bits & 0x007fffff) !== 0;
 }
 
+/** Is the single bit pattern a signalling NaN (quiet bit clear)? */
 export function isSignalingNaNF32Bits(bits: number): boolean {
   return isNaNF32Bits(bits) && (bits & 0x00400000) === 0;
 }
 
+/** Is the double bit pattern any NaN (exponent all ones, non-zero mantissa)? */
 export function isNaNF64Bits(lo: number, hi: number): boolean {
   return (hi & 0x7ff00000) === 0x7ff00000 && ((hi & 0x000fffff) !== 0 || lo !== 0);
 }
 
+/** Is the double bit pattern a signalling NaN (quiet bit clear)? */
 export function isSignalingNaNF64Bits(lo: number, hi: number): boolean {
   return isNaNF64Bits(lo, hi) && (hi & 0x00080000) === 0;
 }
@@ -215,6 +226,7 @@ export function nextUpF64(x: number): number {
   return bitsToF64(nlo, lo === 0 ? hi - 1 : hi);
 }
 
+/** Largest double strictly less than `x`. */
 export function nextDownF64(x: number): number {
   return -nextUpF64(-x);
 }
@@ -600,6 +612,7 @@ function fmaSpecial(a: number, b: number, c: number): FpResult {
 // Single-precision arithmetic
 // ---------------------------------------------------------------------------------------------
 
+/** `fadd.s`: correctly rounded single sum under rounding mode `rm`. */
 export function addF32(a: number, b: number, rm: number): FpResult {
   const s = a + b;
   if (Number.isNaN(s)) return nanResult(Number.isNaN(a) || Number.isNaN(b));
@@ -609,10 +622,12 @@ export function addF32(a: number, b: number, rm: number): FpResult {
   return roundF32WithFlags(s, rm, e);
 }
 
+/** `fsub.s`: correctly rounded single difference under rounding mode `rm`. */
 export function subF32(a: number, b: number, rm: number): FpResult {
   return addF32(a, -b, rm);
 }
 
+/** `fmul.s`: correctly rounded single product under rounding mode `rm`. */
 export function mulF32(a: number, b: number, rm: number): FpResult {
   const p = a * b; // exact: 24 x 24 bits fit in a double
   if (Number.isNaN(p)) return nanResult(Number.isNaN(a) || Number.isNaN(b));
@@ -620,6 +635,7 @@ export function mulF32(a: number, b: number, rm: number): FpResult {
   return roundF32WithFlags(p, rm);
 }
 
+/** `fdiv.s`: correctly rounded single quotient under rounding mode `rm`. DZ on finite / 0. */
 export function divF32(a: number, b: number, rm: number): FpResult {
   const q = a / b;
   if (Number.isNaN(q)) return nanResult(Number.isNaN(a) || Number.isNaN(b));
@@ -633,6 +649,7 @@ export function divF32(a: number, b: number, rm: number): FpResult {
   return roundF32WithFlags(q, rm, residual);
 }
 
+/** `fsqrt.s`: correctly rounded single square root under rounding mode `rm`. NV on negative input. */
 export function sqrtF32(x: number, rm: number): FpResult {
   if (Number.isNaN(x)) return nanResult(true);
   if (x < 0) return nanResult(false);
@@ -664,6 +681,7 @@ export function fmaF32(a: number, b: number, c: number, rm: number): FpResult {
 // Double-precision arithmetic
 // ---------------------------------------------------------------------------------------------
 
+/** `fadd.d`: correctly rounded double sum under rounding mode `rm`. */
 export function addF64(a: number, b: number, rm: number): FpResult {
   const s = a + b;
   if (Number.isNaN(s)) return nanResult(Number.isNaN(a) || Number.isNaN(b));
@@ -677,10 +695,12 @@ export function addF64(a: number, b: number, rm: number): FpResult {
   return { value, flags: flagsF64(value, e !== 0) };
 }
 
+/** `fsub.d`: correctly rounded double difference under rounding mode `rm`. */
 export function subF64(a: number, b: number, rm: number): FpResult {
   return addF64(a, -b, rm);
 }
 
+/** `fmul.d`: correctly rounded double product under rounding mode `rm`. */
 export function mulF64(a: number, b: number, rm: number): FpResult {
   const p = a * b;
   if (Number.isNaN(p)) return nanResult(Number.isNaN(a) || Number.isNaN(b));
@@ -693,6 +713,7 @@ export function mulF64(a: number, b: number, rm: number): FpResult {
   return { value, flags: flagsF64(value, e !== 0) };
 }
 
+/** `fdiv.d`: correctly rounded double quotient under rounding mode `rm`. DZ on finite / 0. */
 export function divF64(a: number, b: number, rm: number): FpResult {
   const q = a / b;
   if (Number.isNaN(q)) return nanResult(Number.isNaN(a) || Number.isNaN(b));
@@ -709,6 +730,7 @@ export function divF64(a: number, b: number, rm: number): FpResult {
   return { value, flags: flagsF64(value, residual !== 0) };
 }
 
+/** `fsqrt.d`: correctly rounded double square root under rounding mode `rm`. NV on negative input. */
 export function sqrtF64(x: number, rm: number): FpResult {
   if (Number.isNaN(x)) return nanResult(true);
   if (x < 0) return nanResult(false);
@@ -773,6 +795,7 @@ export function fmaxF32(a: number, b: number): number {
   return Math.max(a, b);
 }
 
+/** `fmin.d` / `fmax.d`: same NaN and signed-zero rules as the single versions. */
 export const fminF64 = fminF32;
 export const fmaxF64 = fmaxF32;
 
@@ -818,6 +841,7 @@ export function cvtF64ToInt(x: number, rm: number, signed: boolean): FpResult {
   return { value: n | 0, flags: n !== x ? FF_NX : 0 };
 }
 
+/** `fcvt.w.s` / `fcvt.wu.s`: singles are exact doubles, so the double conversion applies. */
 export const cvtF32ToInt = cvtF64ToInt;
 
 /** Convert a 32-bit integer (signed or unsigned pattern) to single. NX when rounding occurs. */
@@ -850,11 +874,13 @@ export function compareEq(a: number, b: number): FpResult {
   return { value: a === b ? 1 : 0, flags: 0 };
 }
 
+/** `flt`: signalling comparison, NV for any NaN operand. */
 export function compareLt(a: number, b: number): FpResult {
   if (Number.isNaN(a) || Number.isNaN(b)) return { value: 0, flags: FF_NV };
   return { value: a < b ? 1 : 0, flags: 0 };
 }
 
+/** `fle`: signalling comparison, NV for any NaN operand. */
 export function compareLe(a: number, b: number): FpResult {
   if (Number.isNaN(a) || Number.isNaN(b)) return { value: 0, flags: FF_NV };
   return { value: a <= b ? 1 : 0, flags: 0 };

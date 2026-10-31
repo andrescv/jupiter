@@ -583,8 +583,8 @@ export const RV32I: readonly InstrDef[] = [
     doc: {
       name: 'Environment Call',
       summary:
-        'Requests a service from the execution environment. Jupiter uses a0 as the call number.',
-      pseudocode: 'syscall(x[a0])',
+        'Requests a service from the execution environment. The call number is in a7 and arguments start at a0.',
+      pseudocode: 'syscall(x[a7])',
       spec: `${SPEC}.8`,
       notes: 'Call numbers: 1 print_int, 4 print_string, 5 read_int, 10 exit, 11 print_char…',
     },

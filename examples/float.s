@@ -2,7 +2,7 @@
 # Floating point #
 ##################
 # Loads two single-precision values, computes a + b and a * b with the F
-# extension and prints them with print_float (a0 = 2, value in fa0).
+# extension and prints them with print_float (a7 = 2, value in fa0).
 
 .globl __start
 
@@ -24,25 +24,25 @@ __start:
   fadd.s ft2, ft0, ft1
   fmul.s ft3, ft0, ft1
 
-  li a0, 4
-  la a1, sum_msg
+  li a7, 4
+  la a0, sum_msg
   ecall
-  li a0, 2          # ecall 2: print the float in fa0
+  li a7, 2          # ecall 2: print the float in fa0
   fmv.s fa0, ft2
   ecall
-  li a0, 11
-  li a1, '\n'
+  li a7, 11
+  li a0, '\n'
   ecall
 
-  li a0, 4
-  la a1, prod_msg
+  li a7, 4
+  la a0, prod_msg
   ecall
-  li a0, 2
+  li a7, 2
   fmv.s fa0, ft3
   ecall
-  li a0, 11
-  li a1, '\n'
+  li a7, 11
+  li a0, '\n'
   ecall
 
-  li a0, 10
+  li a7, 10
   ecall
