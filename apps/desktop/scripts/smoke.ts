@@ -9,6 +9,9 @@ const args = process.argv.slice(2);
 const packaged = args.find((a) => a.startsWith('--app='))?.slice(6);
 const shot = args.find((a) => a.startsWith('--screenshot='));
 const extra = shot ? [shot] : [];
+// The unpacked Linux build has no setuid chrome-sandbox (installers set that up), so Chromium
+// aborts at startup on CI runners unless the sandbox is turned off.
+if (process.platform === 'linux') extra.push('--no-sandbox');
 let cmd: string[];
 if (packaged) {
   cmd = [packaged, '--smoke-test', ...extra];
