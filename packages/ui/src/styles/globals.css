@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "@fontsource-variable/jetbrains-mono";
 
+/* Tailwind scans from the consuming app's Vite root, so point it at the UI sources explicitly. */
+@source "../";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

@@ -7,7 +7,7 @@ import { CodeEditor, disposeEditorStates } from '../editor/CodeEditor.tsx';
 import { useSettings } from '../stores/settings.ts';
 import { useUi } from '../stores/ui.ts';
 import { isDirty, type Tab, useWorkspace } from '../stores/workspace.ts';
-import type { ActionDef } from './actions.ts';
+import { type ActionDef, formatShortcut } from './actions.ts';
 import { usePlatform } from './context.ts';
 import { ExamplesGallery } from './examples/ExamplesGallery.tsx';
 
@@ -74,7 +74,12 @@ function EmptyState({
   actions: Map<string, ActionDef>;
   onExamples: () => void;
 }) {
+  const isMac = usePlatform().app.platform === 'darwin';
   const run = (id: string) => void actions.get(id)?.run();
+  const key = (id: string) => {
+    const s = actions.get(id)?.shortcut;
+    return s ? formatShortcut(s, isMac) : '';
+  };
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 bg-background p-6 text-center">
       <div>
@@ -86,21 +91,15 @@ function EmptyState({
       <div className="grid w-full max-w-xs grid-cols-1 gap-2">
         <Button variant="outline" size="sm" onClick={() => run('file.new')}>
           <FilePlus /> New File
-          <span className="ml-auto text-muted-foreground text-xs">
-            {actions.get('file.new')?.shortcut ?? ''}
-          </span>
+          <span className="ml-auto text-muted-foreground text-xs">{key('file.new')}</span>
         </Button>
         <Button variant="outline" size="sm" onClick={() => run('file.open')}>
           <FolderOpen /> Open File…
-          <span className="ml-auto text-muted-foreground text-xs">
-            {actions.get('file.open')?.shortcut ?? ''}
-          </span>
+          <span className="ml-auto text-muted-foreground text-xs">{key('file.open')}</span>
         </Button>
         <Button variant="outline" size="sm" onClick={() => run('file.openFolder')}>
           <FolderOpen /> Open Folder…
-          <span className="ml-auto text-muted-foreground text-xs">
-            {actions.get('file.openFolder')?.shortcut ?? ''}
-          </span>
+          <span className="ml-auto text-muted-foreground text-xs">{key('file.openFolder')}</span>
         </Button>
         <Button variant="secondary" size="sm" onClick={onExamples}>
           <BookOpen /> Examples

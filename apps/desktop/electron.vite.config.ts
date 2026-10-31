@@ -33,7 +33,7 @@ export default defineConfig({
       outDir: 'out/renderer',
       target: 'es2022',
       sourcemap: true,
-      minify: 'esbuild',
+      minify: 'oxc',
       rollupOptions: { input: resolve(__dirname, 'src/renderer/index.html') },
     },
     resolve: {

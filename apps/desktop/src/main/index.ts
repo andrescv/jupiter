@@ -47,7 +47,19 @@ if (!app.requestSingleInstanceLock()) {
     buildMenu();
     const win = createMainWindow();
     if (smokeTest) {
-      win.webContents.once('did-finish-load', () => setTimeout(() => app.exit(0), 500));
+      const shot = process.argv
+        .find((a) => a.startsWith('--screenshot='))
+        ?.slice('--screenshot='.length);
+      win.webContents.once('did-finish-load', () => {
+        setTimeout(async () => {
+          if (shot) {
+            const image = await win.webContents.capturePage();
+            const { writeFileSync } = require('node:fs') as typeof import('node:fs');
+            writeFileSync(shot, image.toPNG());
+          }
+          app.exit(0);
+        }, 1500);
+      });
       win.webContents.once('did-fail-load', () => app.exit(2));
       setTimeout(() => app.exit(3), 15000);
     }
