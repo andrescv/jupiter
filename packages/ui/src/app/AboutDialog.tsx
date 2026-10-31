@@ -1,4 +1,4 @@
-import logo from '@/assets/logo.png';
+import logo from '@/assets/logo.svg';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,

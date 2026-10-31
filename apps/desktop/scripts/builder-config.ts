@@ -50,7 +50,7 @@ export function builderConfig(electronVersion: string, notarize: boolean) {
       entitlements: 'build/entitlements.mac.plist',
       entitlementsInherit: 'build/entitlements.mac.plist',
       notarize,
-      icon: 'build/icon.png',
+      icon: 'build/icon.icns',
     },
     win: { target: ['nsis'], icon: 'build/icon.png' },
     nsis: { oneClick: false, perMachine: false, allowToChangeInstallationDirectory: true },
