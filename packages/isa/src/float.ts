@@ -9,8 +9,8 @@
  * - **Single precision** (`*F32`): operands are singles (24-bit significands). Products of
  *   two singles fit in 48 bits and are therefore exact in a double; sums, quotients and
  *   square roots are computed in double and then rounded to single with `roundF32`.
- *   Rounding twice (exact -> double -> single) is innocuous because 53 >= 2*24 + 2, and for
- *   the operations where the double result may be inexact we additionally pass a *residual*
+ *   Rounding twice (exact, then double, then single) is innocuous because 53 >= 2*24 + 2, and for
+ *   the operations where the double result may be inexact we also pass a *residual*
  *   (the sign of `exact - double`) so that ties and directed modes are resolved exactly.
  *   Error-free transformations supply the residual: TwoSum for addition (and the FMA's final
  *   addition), and a Dekker/Veltkamp TwoProduct of the quotient/root to check `a - q*b`.

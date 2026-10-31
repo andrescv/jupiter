@@ -44,7 +44,7 @@ function javaStyle(num: number, digits: string): string {
   // scientific: mantissa with at least one fraction digit, exponent without '+'
   const exp = Math.floor(Math.log10(abs));
   let mant = abs / 10 ** exp;
-  // Fix rounding drift (e.g. 9.999999 -> 10)
+  // Fix rounding drift (9.999999 becomes 10).
   let e = exp;
   if (mant >= 10) {
     mant /= 10;

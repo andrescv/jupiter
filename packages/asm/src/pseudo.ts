@@ -196,7 +196,7 @@ export const PSEUDOS: ReadonlyMap<string, PseudoDef> = new Map<string, PseudoDef
     {
       patterns: [['x', 'x']],
       expand: (a) => [{ m: 'sub', rd: a.x[0], rs1: ZERO, rs2: a.x[1] }],
-      doc: 'two’s complement negate',
+      doc: "two's complement negate",
     },
   ],
   [

@@ -83,7 +83,7 @@ export function formatDouble(v: number): string {
 }
 
 function normalizeFloatText(s: string): string {
-  // Collapse "1.50000" to "1.5" and make integers look like floats ("3" -> "3.0").
+  // Collapse "1.50000" to "1.5" and make integers look like floats ("3" becomes "3.0").
   if (/e/i.test(s)) {
     const [m, e] = s.split(/e/i) as [string, string];
     return `${trimZeros(m)}e${e}`;

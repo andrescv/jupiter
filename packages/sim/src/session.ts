@@ -151,7 +151,7 @@ export class Session {
 
   // ---- execution -----------------------------------------------------------------------------
 
-  /** Execute one instruction. Returns the stop reason (STOP_NONE when it simply advanced). */
+  /** Execute one instruction. Returns the stop reason (STOP_NONE when it advanced). */
   step(): StopReason {
     this.resumeFromBreakpoint = true;
     const r = this.run(1);
@@ -228,7 +228,7 @@ export class Session {
           if (journal !== null) this.undoLastFrame();
           m.pc = pc;
           if (m.stop === STOP_TRAP) return this.finish(n - 1);
-          // ebreak: stay at the ebreak; resume continues past it
+          // On ebreak, stay at the ebreak instruction. Resuming continues past it.
           this.resumeFromBreakpoint = true;
           return this.finish(n - 1);
         }
@@ -237,7 +237,7 @@ export class Session {
           m.pc = pc; // re-execute the ecall after input arrives
           return this.finish(n - 1);
         }
-        // halt: the exit ecall retired
+        // The exit ecall retired, so halt.
         pc = m.nextPc;
         m.pc = pc;
         return this.finish(n);

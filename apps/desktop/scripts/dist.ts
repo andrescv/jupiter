@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * build -> stage -> electron-builder.
+ * build, then stage, then electron-builder.
  *
  *   bun scripts/dist.ts mac|win|linux [--publish never|always]
  *   bun scripts/dist.ts dir            (unpacked app for the host platform, for smoke tests)

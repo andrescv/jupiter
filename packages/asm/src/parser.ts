@@ -159,7 +159,7 @@ export class Parser {
       this.advance();
       this.stmts.push({ kind: 'label', name: t.text, span: this.span(t) });
     }
-    // numeric labels like `1:` are not supported; report clearly
+    // Numeric labels like `1:` are not supported. Fail with a message that says so.
     if (this.peek().kind === 'int' && this.isPunct(':', 1)) {
       this.fail(this.peek(), 'numeric local labels are not supported; use a named label');
     }
