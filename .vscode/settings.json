@@ -1,28 +1,29 @@
 {
-  "cSpell.words": [
-    "addi",
-    "andi",
-    "auipc",
-    "bgeu",
-    "bltu",
-    "divu",
-    "ebreak",
-    "ecall",
-    "funct",
-    "jalr",
-    "mulh",
-    "mulhsu",
-    "mulhu",
-    "shamt",
-    "slli",
-    "slti",
-    "sltiu",
-    "sltu",
-    "srai",
-    "srli",
-    "succ",
-    "xori",
-    "zicsr",
-    "zifencei"
-  ]
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": false,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports.biome": "explicit"
+  },
+  "[javascript]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[javascriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[typescript]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[typescriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[json]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[jsonc]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[css]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[markdown]": { "editor.formatOnSave": false },
+  "[yaml]": { "editor.formatOnSave": false },
+  "prettier.enable": false,
+  "eslint.enable": false,
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/dist-electron": true,
+    "**/out": true,
+    "**/release": true
+  }
 }
