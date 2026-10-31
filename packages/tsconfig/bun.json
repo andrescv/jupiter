@@ -1,1 +1,6 @@
-{ "extends": "./base.json", "compilerOptions": { "types": ["bun-types"] } }
+{
+  "extends": "./base.json",
+  "compilerOptions": {
+    "types": ["bun-types"]
+  }
+}
