@@ -20,12 +20,15 @@ export function assertAllowed(p: string): string {
 async function listDir(dir: string): Promise<DirEntry[]> {
   const entries = await readdir(dir, { withFileTypes: true });
   const out: DirEntry[] = [];
-  for (const e of entries) {
-    if (e.name.startsWith('.') || e.name === 'node_modules') continue;
-    const id = join(dir, e.name);
-    if (e.isDirectory()) out.push({ id, name: e.name, kind: 'dir', children: await listDir(id) });
-    else if (e.isFile()) out.push({ id, name: e.name, kind: 'file' });
-  }
+  // Sibling folders are read in parallel.
+  await Promise.all(
+    entries.map(async (e) => {
+      if (e.name.startsWith('.') || e.name === 'node_modules') return;
+      const id = join(dir, e.name);
+      if (e.isDirectory()) out.push({ id, name: e.name, kind: 'dir', children: await listDir(id) });
+      else if (e.isFile()) out.push({ id, name: e.name, kind: 'file' });
+    }),
+  );
   out.sort((a, b) =>
     a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === 'dir' ? -1 : 1,
   );

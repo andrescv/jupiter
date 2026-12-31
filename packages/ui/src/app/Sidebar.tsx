@@ -1,7 +1,6 @@
 import {
   ChevronDown,
   ChevronRight,
-  File,
   FileCode,
   FilePlus,
   Folder,
@@ -22,8 +21,10 @@ import {
 } from '@/components/ui/context-menu';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { filesIn, filterTree, findEntry } from '@/lib/source-files';
 import { cn } from '@/lib/utils';
 import type { DirId, Entry, FileId } from '../platform/types.ts';
+import { useSettings } from '../stores/settings.ts';
 import { isDirty, useWorkspace } from '../stores/workspace.ts';
 import type { ActionDef } from './actions.ts';
 import { usePlatform } from './context.ts';
@@ -147,13 +148,7 @@ function TreeNode({ entry, depth, cb }: { entry: Entry; depth: number; cb: TreeC
   const isDir = entry.kind === 'dir';
   const open = isDir && cb.expanded.has(entry.id);
   const renaming = cb.pending?.kind === 'rename' && cb.pending.id === entry.id;
-  const Icon = isDir
-    ? open
-      ? FolderOpen
-      : Folder
-    : /\.(s|asm|S)$/.test(entry.name)
-      ? FileCode
-      : File;
+  const Icon = isDir ? (open ? FolderOpen : Folder) : FileCode;
   const parentDir = isDir ? entry.id : undefined;
   return (
     <div>
@@ -238,7 +233,9 @@ function TreeNode({ entry, depth, cb }: { entry: Entry; depth: number; cb: TreeC
 export function Sidebar({ actions }: { actions: Map<string, ActionDef> }) {
   const platform = usePlatform();
   const folder = useWorkspace((s) => s.folder);
-  const tree = useWorkspace((s) => s.tree);
+  const fullTree = useWorkspace((s) => s.tree);
+  const extensions = useSettings((s) => s.settings.sourceExtensions);
+  const tree = useMemo(() => filterTree(fullTree, extensions), [fullTree, extensions]);
   const tabs = useWorkspace((s) => s.tabs);
   const activeTab = useWorkspace((s) => s.activeTab);
   const [expanded, setExpanded] = useState<ReadonlySet<DirId>>(() => new Set());
@@ -314,9 +311,16 @@ export function Sidebar({ actions }: { actions: Map<string, ActionDef> }) {
 
   const remove = useCallback(
     async (entry: Entry) => {
+      // The tree hides non-source files, but deleting a folder removes those too.
+      const files = filesIn(findEntry(useWorkspace.getState().tree, entry.id) ?? entry);
+      const hidden = files.length - filesIn(entry).length;
+      const warning =
+        hidden === 0
+          ? ''
+          : ` It also contains ${hidden} file${hidden === 1 ? '' : 's'} not shown in the tree.`;
       const i = await platform.dialogs.confirm({
         title: `Delete ${entry.kind === 'dir' ? 'folder' : 'file'}`,
-        message: `Delete "${entry.name}"? This cannot be undone.`,
+        message: `Delete "${entry.name}"?${warning} This cannot be undone.`,
         buttons: ['Delete', 'Cancel'],
         defaultId: 1,
         cancelId: 1,
@@ -324,9 +328,7 @@ export function Sidebar({ actions }: { actions: Map<string, ActionDef> }) {
       if (i !== 0) return;
       const ws = useWorkspace.getState();
       await platform.fs.remove(entry.id);
-      const gone = (e: Entry): FileId[] =>
-        e.kind === 'dir' ? (e.children ?? []).flatMap(gone) : [e.id];
-      for (const id of gone(entry)) if (ws.tabs.some((t) => t.id === id)) ws.closeTab(id);
+      for (const { id } of files) if (ws.tabs.some((t) => t.id === id)) ws.closeTab(id);
       await ws.refreshTree();
     },
     [platform],
@@ -448,7 +450,11 @@ export function Sidebar({ actions }: { actions: Map<string, ActionDef> }) {
                     <TreeNode key={e.id} entry={e} depth={0} cb={cb} />
                   ))}
                   {tree.length === 0 && (
-                    <p className="px-3 py-2 text-muted-foreground text-xs">Empty folder.</p>
+                    <p className="px-3 py-2 text-muted-foreground text-xs">
+                      {fullTree.length === 0
+                        ? 'Empty folder.'
+                        : `No ${extensions.join(', ')} files in this folder.`}
+                    </p>
                   )}
                 </div>
               </ContextMenuTrigger>

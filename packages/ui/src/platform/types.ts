@@ -56,6 +56,8 @@ export interface Settings {
   rvc: boolean;
   layout: 'jupiter' | 'standard';
   assembleScope: 'selected' | 'open' | 'directory';
+  /** Extensions treated as assembly sources (lowercase, with the dot). */
+  sourceExtensions: string[];
   historySize: number;
   trapMisaligned: boolean;
   ebreakBreakpoints: boolean;
@@ -83,6 +85,7 @@ export const DEFAULT_SETTINGS: Settings = {
   rvc: false,
   layout: 'jupiter',
   assembleScope: 'open',
+  sourceExtensions: ['.s', '.asm'],
   historySize: 2000,
   trapMisaligned: false,
   ebreakBreakpoints: true,

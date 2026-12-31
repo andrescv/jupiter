@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { parseExtensions } from '@/lib/source-files';
 import { DEFAULT_SETTINGS, type Settings, type UpdaterStatus } from '../platform/types.ts';
 import { useSettings } from '../stores/settings.ts';
 import { useUi } from '../stores/ui.ts';
@@ -243,6 +244,38 @@ function SelectRow<T extends string>({
   );
 }
 
+function ExtensionsRow({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  // Keep the raw text while typing; parse it on blur or Enter.
+  const joined = value.join(', ');
+  const [text, setText] = useState(joined);
+  useEffect(() => setText(joined), [joined]);
+  const commit = () => {
+    const parsed = parseExtensions(text);
+    const next = parsed.length > 0 ? parsed : DEFAULT_SETTINGS.sourceExtensions;
+    setText(next.join(', '));
+    if (next.join(', ') !== joined) onChange(next);
+  };
+  return (
+    <Row
+      label="Source file extensions"
+      description="Files shown in the explorer and assembled in Folder mode. Separate with commas."
+      htmlFor="sourceExtensions"
+    >
+      <Input
+        id="sourceExtensions"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commit();
+        }}
+        className="h-8 w-36 font-mono"
+        spellCheck={false}
+      />
+    </Row>
+  );
+}
+
 const NEXT_ASSEMBLE = 'Changes apply on the next Assemble.';
 
 function useSettingsEditor() {
@@ -270,7 +303,10 @@ function GeneralSection() {
 
   return (
     <div>
-      <SectionHeader title="General" onReset={() => reset(['theme', 'checkUpdates'])} />
+      <SectionHeader
+        title="General"
+        onReset={() => reset(['theme', 'sourceExtensions', 'checkUpdates'])}
+      />
       <SelectRow
         id="theme"
         label="Theme"
@@ -282,6 +318,10 @@ function GeneralSection() {
           { value: 'dark', label: 'Dark' },
         ]}
         onChange={(theme) => update({ theme })}
+      />
+      <ExtensionsRow
+        value={settings.sourceExtensions}
+        onChange={(sourceExtensions) => update({ sourceExtensions })}
       />
       {updater && (
         <>
@@ -414,7 +454,7 @@ function AssemblerSection() {
           {
             value: 'directory',
             label: 'Folder',
-            description: 'every .s/.asm in the opened folder',
+            description: `every ${settings.sourceExtensions.join('/')} in the opened folder`,
           },
         ]}
         onChange={(assembleScope) => update({ assembleScope })}

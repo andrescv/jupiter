@@ -2,6 +2,7 @@
 import type { SourceFile } from '@jupitersim/asm';
 import type { Ext } from '@jupitersim/isa';
 import { toast } from 'sonner';
+import { isSourceFile } from '@/lib/source-files';
 import type { SimulatorClient } from '../core/SimulatorClient.ts';
 import type { MenuAction, Platform } from '../platform/types.ts';
 import { useConsole } from '../stores/console.ts';
@@ -29,7 +30,7 @@ export function createActions(platform: Platform, client: SimulatorClient): Acti
 
   const gatherSources = async (): Promise<SourceFile[] | null> => {
     const { tabs, activeTab, folder, platform: p } = ws.getState();
-    const scope = useSettings.getState().settings.assembleScope;
+    const { assembleScope: scope, sourceExtensions } = useSettings.getState().settings;
     const byTab = (id: string) => tabs.find((t) => t.id === id);
     if (
       scope === 'selected' ||
@@ -44,7 +45,7 @@ export function createActions(platform: Platform, client: SimulatorClient): Acti
       return [{ name: t.id, text: t.text }];
     }
     if (scope === 'open') return tabs.map((t) => ({ name: t.id, text: t.text }));
-    // directory: every .s/.asm in the folder tree, with open-tab contents taking precedence
+    // directory: every source file in the folder tree, with open-tab contents taking precedence
     if (!p || !folder) return null;
     const out: SourceFile[] = [];
     const walk = async (
@@ -52,7 +53,7 @@ export function createActions(platform: Platform, client: SimulatorClient): Acti
     ) => {
       for (const e of entries) {
         if (e.kind === 'dir') await walk((e.children ?? []) as typeof entries);
-        else if (/\.(s|asm|S)$/.test(e.name)) {
+        else if (isSourceFile(e.name, sourceExtensions)) {
           const t = byTab(e.id);
           out.push({ name: e.id, text: t ? t.text : await p.fs.readText(e.id) });
         }
