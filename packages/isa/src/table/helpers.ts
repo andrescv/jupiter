@@ -76,6 +76,8 @@ export const MASK_FP_RS2_RM = 0xfff0707f; // funct7 | rs2 | funct3 | opcode
 export function matchR(opcode: number, funct3: number, funct7: number): number {
   return (funct7 << 25) | (funct3 << 12) | opcode;
 }
+
+/** Build an I/S/B-type match from opcode/funct3 (also used by loads, stores and branches). */
 export function matchI(opcode: number, funct3: number): number {
   return (funct3 << 12) | opcode;
 }

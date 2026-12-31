@@ -2,14 +2,17 @@
 import { popcount } from './bits.ts';
 import type { Decoded, ImmKind, Instr } from './types.ts';
 
+/** I-type: sign-extended 12-bit immediate from bits 31..20. */
 export function decImmI(w: number): number {
   return w >> 20;
 }
 
+/** S-type: sign-extended 12-bit immediate from bits 31..25 and 11..7. */
 export function decImmS(w: number): number {
   return ((w >> 25) << 5) | ((w >>> 7) & 0x1f);
 }
 
+/** B-type: sign-extended 13-bit branch offset (always even) from bits 31, 7, 30..25 and 11..8. */
 export function decImmB(w: number): number {
   return (
     ((w >> 31) << 12) |
@@ -19,14 +22,17 @@ export function decImmB(w: number): number {
   );
 }
 
+/** U-type: the upper 20 bits, already shifted into place (low 12 bits are zero). */
 export function decImmU(w: number): number {
   return w & 0xfffff000;
 }
 
+/** J-type: sign-extended 21-bit jump offset (always even) from bits 31, 19..12, 20 and 30..21. */
 export function decImmJ(w: number): number {
   return ((w >> 31) << 20) | (w & 0xff000) | (((w >>> 20) & 1) << 11) | (((w >>> 21) & 0x3ff) << 1);
 }
 
+/** Extract the immediate of the given kind from a 32-bit word; 0 for kinds with no immediate. */
 export function decImm(kind: ImmKind, w: number): number {
   switch (kind) {
     case 'I':
@@ -63,6 +69,7 @@ export function decA(w: number): number {
   );
 }
 
+/** Lookup tables that narrow a word to a handful of candidate entries before matching. */
 export interface Dispatch {
   /** 128 buckets by opcode (bits 6:0), entries sorted by specificity. */
   by32: Instr[][];
@@ -70,6 +77,7 @@ export interface Dispatch {
   by16: Instr[][];
 }
 
+/** Bucket instruction entries by opcode (32-bit) or by op and funct3 (16-bit), most specific first. */
 export function buildDispatch(instrs: readonly Instr[]): Dispatch {
   const by32: Instr[][] = Array.from({ length: 128 }, () => []);
   const by16: Instr[][] = Array.from({ length: 32 }, () => []);
@@ -92,6 +100,7 @@ export function buildDispatch(instrs: readonly Instr[]): Dispatch {
   return { by32, by16 };
 }
 
+/** First entry whose mask, match and optional extra check accept the 32-bit word, or null. */
 export function findEntry32(d: Dispatch, w: number): Instr | null {
   const bucket = d.by32[w & 0x7f]!;
   for (let i = 0; i < bucket.length; i++) {
@@ -103,6 +112,7 @@ export function findEntry32(d: Dispatch, w: number): Instr | null {
   return null;
 }
 
+/** First entry whose mask, match and optional extra check accept the 16-bit halfword, or null. */
 export function findEntry16(d: Dispatch, hw: number): Instr | null {
   const bucket = d.by16[(hw & 3) | (((hw >>> 13) & 7) << 2)]!;
   for (let i = 0; i < bucket.length; i++) {

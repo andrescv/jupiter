@@ -67,6 +67,7 @@ const IGNORED_DIRECTIVES = new Set([
 
 const FENCE_LETTERS: Record<string, number> = { i: 8, o: 4, r: 2, w: 1 };
 
+/** Turns one file's tokens into statements: labels, directives, instructions and data. */
 export class Parser {
   private toks: Token[] = [];
   private pos = 0;
@@ -85,6 +86,7 @@ export class Parser {
     this.toks = new Lexer(source, file, diags).tokenize();
   }
 
+  /** Parse the whole file. Errors are reported to the sink and skip to the next line. */
   parse(): Stmt[] {
     while (this.peek().kind !== 'eof') {
       try {
@@ -100,44 +102,53 @@ export class Parser {
 
   // ---- token helpers -------------------------------------------------------------------
 
+  /** Token `n` positions ahead without consuming it (clamped to eof). */
   private peek(n = 0): Token {
     return this.toks[Math.min(this.pos + n, this.toks.length - 1)]!;
   }
 
+  /** Consume and return the current token; eof is never consumed. */
   private advance(): Token {
     const t = this.toks[this.pos]!;
     if (t.kind !== 'eof') this.pos++;
     return t;
   }
 
+  /** Source span of a token in this file. */
   private span(t: Token): Span {
     return { file: this.file, line: t.line, col: t.col, endCol: t.endCol };
   }
 
+  /** Is the token `n` ahead the punctuation `text`? */
   private isPunct(text: string, n = 0): boolean {
     const t = this.peek(n);
     return t.kind === 'punct' && t.text === text;
   }
 
+  /** At a newline or the end of the file? */
   private atEol(): boolean {
     const k = this.peek().kind;
     return k === 'newline' || k === 'eof';
   }
 
+  /** Discard the rest of the current line, including its newline. */
   private skipLine(): void {
     while (!this.atEol()) this.advance();
     if (this.peek().kind === 'newline') this.advance();
   }
 
+  /** Report an error at `t` and abandon the current statement. */
   private fail(t: Token, message: string, hint?: string): never {
     this.diags.error(this.span(t), message, hint);
     throw new StatementError();
   }
 
+  /** Consume a comma if one is next. */
   private skipComma(): void {
     if (this.isPunct(',')) this.advance();
   }
 
+  /** Require the line to end here and consume the newline. */
   private expectEol(): void {
     if (!this.atEol()) {
       const t = this.peek();
@@ -146,12 +157,14 @@ export class Parser {
     if (this.peek().kind === 'newline') this.advance();
   }
 
+  /** Raw text of a 1-based source line. */
   private sourceLine(line: number): string {
     return this.lines[line - 1] ?? '';
   }
 
   // ---- statements ----------------------------------------------------------------------
 
+  /** Parse one line: leading labels, then a `sym = expr`, directive, macro call or instruction. */
   private parseLine(): void {
     // labels
     while (this.peek().kind === 'ident' && this.isPunct(':', 1)) {
@@ -195,6 +208,7 @@ export class Parser {
 
   // ---- directives ----------------------------------------------------------------------
 
+  /** Parse a `.directive` and its operands. Unknown directives are an error. */
   private parseDirective(): void {
     const t = this.advance();
     const name = t.text.toLowerCase();
@@ -364,6 +378,7 @@ export class Parser {
     return names;
   }
 
+  /** Parse a comma-separated expression list into a data statement of the given element size. */
   private pushData(size: DataSize, span: Span): void {
     const exprs: Expr[] = [];
     if (!this.atEol()) {
@@ -380,6 +395,7 @@ export class Parser {
     this.expectEol();
   }
 
+  /** Parse an expression starting at the current token. */
   private parseExpr(): Expr {
     const p = new ExprParser(this.toks, this.pos, this.file);
     const e = p.parse();
@@ -387,6 +403,7 @@ export class Parser {
     return e;
   }
 
+  /** Splice the tokens of an included file in place of the `.include` line. */
   private include(name: string, at: Token): void {
     if (this.includeDepth > 16) this.fail(at, 'too many nested .include directives');
     const text = this.opts.resolveInclude?.(name, this.file);
@@ -400,6 +417,7 @@ export class Parser {
 
   // ---- macros ---------------------------------------------------------------------------
 
+  /** Parse `.macro name params...` up to `.endm` and store its body unexpanded. */
   private parseMacroDef(t: Token): void {
     const n = this.peek();
     if (n.kind !== 'ident') this.fail(n, 'expected a macro name after .macro');
@@ -432,6 +450,7 @@ export class Parser {
     this.macros.set(n.text.toLowerCase(), { params, body });
   }
 
+  /** Parse the call arguments, substitute `\param` in the body and splice the result in. */
   private expandMacro(macro: Macro, at: Token): void {
     const args: Token[][] = [];
     while (!this.atEol()) {
@@ -471,6 +490,7 @@ export class Parser {
     this.toks.splice(this.pos, 0, ...out);
   }
 
+  /** Parse `.rept n` up to `.endr` and splice `n` copies of the body in. */
   private parseRept(t: Token): void {
     const e = this.parseExpr();
     let n: number;
@@ -505,10 +525,12 @@ export class Parser {
 
   // ---- instructions --------------------------------------------------------------------
 
+  /** Is the extension enabled in the assembler options? */
   private extEnabled(ext: Ext): boolean {
     return this.opts.extensions.has(ext);
   }
 
+  /** Parse an instruction or pseudo-instruction line, including `.aq`/`.rl` suffixes and `jal`/`jalr` shorthands. */
   private parseInstruction(): void {
     const t = this.advance();
     const span = this.span(t);
@@ -615,11 +637,13 @@ export class Parser {
     );
   }
 
+  /** Is the next token an integer register name? */
   private startsWithXReg(): boolean {
     const t = this.peek();
     return t.kind === 'ident' && xRegister(t.text) >= 0;
   }
 
+  /** Hint for an unknown mnemonic: pseudo-instructions sharing its first two letters. */
   private suggest(name: string): string | undefined {
     if (isPseudo(name)) return undefined;
     // very small typo helper: same first two letters
@@ -627,6 +651,7 @@ export class Parser {
     return cands.length > 0 && cands.length < 4 ? `did you mean ${cands.join(', ')}?` : undefined;
   }
 
+  /** Append an instruction statement, recording which pseudo it came from if any. */
   private pushInstr(
     instr: Instr,
     ops: InstrOperands,
@@ -655,6 +680,7 @@ export class Parser {
     this.stmts.push(st);
   }
 
+  /** Canonical text of a base instruction, as shown in the listing. */
   private basicText(instr: Instr, ops: InstrOperands, mnemonic: string): string {
     const parts: string[] = [];
     const imm = ops.imm === undefined ? '' : exprToString(ops.imm);
@@ -711,10 +737,12 @@ export class Parser {
     return parts.length === 0 ? mnemonic : `${mnemonic} ${parts.join(', ')}`;
   }
 
+  /** Operands with every register zero and the dynamic rounding mode. */
   private emptyOps(): InstrOperands {
     return { rd: 0, rs1: 0, rs2: 0, rs3: 0, rm: 7, aq: 0, rl: 0 };
   }
 
+  /** Consume an integer register name, or fail with a hint. */
   private expectXReg(): number {
     const t = this.peek();
     if (t.kind === 'ident') {
@@ -735,6 +763,7 @@ export class Parser {
     this.fail(t, `expected a register, found '${t.text}'`);
   }
 
+  /** Consume a floating-point register name, or fail with a hint. */
   private expectFReg(): number {
     const t = this.peek();
     if (t.kind === 'ident') {
@@ -755,6 +784,7 @@ export class Parser {
     this.fail(t, `expected a floating-point register, found '${t.text}'`);
   }
 
+  /** Parse a CSR operand: a known name or a numeric expression. */
   private parseCsr(): Expr {
     const t = this.peek();
     if (t.kind === 'ident' && csrNumber(t.text) >= 0) {
@@ -809,11 +839,13 @@ export class Parser {
     return { imm, reg: -1 };
   }
 
+  /** Require and consume the ')' after a base register. */
   private expectClose(): void {
     if (!this.isPunct(')')) this.fail(this.peek(), "expected ')' after the base register");
     this.advance();
   }
 
+  /** Parse an optional rounding mode name; 7 (dynamic) when absent. */
   private parseRm(): number {
     const t = this.peek();
     if (t.kind === 'ident') {
@@ -826,6 +858,7 @@ export class Parser {
     return 7;
   }
 
+  /** Parse a fence set like `iorw` into its 4-bit mask, or null when no identifier is next. */
   private parseFenceSet(): number | null {
     const t = this.peek();
     if (t.kind !== 'ident') return null;
@@ -945,6 +978,7 @@ export class Parser {
     return ops;
   }
 
+  /** Require `e` to be a constant in [lo, hi]. */
   private constOrFail(e: Expr, lo: number, hi: number, what: string): number {
     if (e.k === 'int' && e.v >= lo && e.v <= hi) return e.v;
     if (e.k === 'un' && e.op === '-' && e.e.k === 'int' && -e.e.v >= lo) return -e.e.v;
@@ -952,6 +986,7 @@ export class Parser {
     throw new StatementError();
   }
 
+  /** Emit the `auipc` + load/store pair for `lw rd, symbol` and `sw rs2, symbol, rt` forms. */
   private loadStorePseudo(
     instr: Instr,
     ops: InstrOperands,
@@ -998,6 +1033,7 @@ export class Parser {
 
   // ---- pseudo expansion ------------------------------------------------------------------
 
+  /** Parse a pseudo-instruction's operands and emit the base instructions it expands to. */
   private expandPseudo(name: string, def: PseudoDef, t: Token, source: string): void {
     const span = this.span(t);
     if (this.opts.bare)
@@ -1028,6 +1064,7 @@ export class Parser {
     });
   }
 
+  /** Try each operand pattern of a pseudo, longest first, and return the first that parses the whole line. */
   private parsePseudoArgs(def: PseudoDef, t: Token): PseudoArgs {
     // Count operands by trying the patterns in order of arity; pick the first that parses.
     const start = this.pos;
@@ -1059,6 +1096,7 @@ export class Parser {
     this.fail(t, `invalid operands for '${t.text}'`, `expected ${shapes}`);
   }
 
+  /** Parse operands according to one pattern of register and expression kinds. */
   private parsePattern(pat: readonly PatKind[], t: Token): PseudoArgs {
     const a: PseudoArgs = { x: [], f: [], e: [], span: this.span(t) };
     pat.forEach((k, i) => {
@@ -1082,6 +1120,7 @@ export class Parser {
   }
 }
 
+/** Human name of a pattern kind for error messages. */
 function patName(k: PatKind): string {
   switch (k) {
     case 'x':
