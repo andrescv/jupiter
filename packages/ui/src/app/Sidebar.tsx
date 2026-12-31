@@ -1,5 +1,4 @@
 import {
-  BookOpen,
   ChevronDown,
   ChevronRight,
   File,
@@ -28,8 +27,6 @@ import type { DirId, Entry, FileId } from '../platform/types.ts';
 import { isDirty, useWorkspace } from '../stores/workspace.ts';
 import type { ActionDef } from './actions.ts';
 import { usePlatform } from './context.ts';
-import { DifficultyDots } from './examples/ExamplesGallery.tsx';
-import { EXAMPLES, openExample } from './examples/sources.ts';
 
 type Pending =
   | { kind: 'new-file'; dir: DirId }
@@ -246,7 +243,7 @@ export function Sidebar({ actions }: { actions: Map<string, ActionDef> }) {
   const activeTab = useWorkspace((s) => s.activeTab);
   const [expanded, setExpanded] = useState<ReadonlySet<DirId>>(() => new Set());
   const [pending, setPending] = useState<Pending>(null);
-  const [sections, setSections] = useState({ editors: true, explorer: true, examples: true });
+  const [sections, setSections] = useState({ editors: true, explorer: true });
   const toggleSection = (k: keyof typeof sections) => setSections((s) => ({ ...s, [k]: !s[k] }));
 
   // Keep the tree fresh when the host can watch the folder.
@@ -350,10 +347,6 @@ export function Sidebar({ actions }: { actions: Map<string, ActionDef> }) {
   );
 
   const folderName = folder === null ? 'Explorer' : platform.fs.nameOf(folder) || folder;
-  const sortedExamples = useMemo(
-    () => [...EXAMPLES].sort((a, b) => a.difficulty - b.difficulty),
-    [],
-  );
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-sidebar text-sidebar-foreground">
@@ -473,31 +466,6 @@ export function Sidebar({ actions }: { actions: Map<string, ActionDef> }) {
               </ContextMenuContent>
             </ContextMenu>
           ))}
-      </div>
-
-      <div className={cn('flex shrink-0 flex-col border-t', sections.examples && 'max-h-[40%]')}>
-        <SectionHeader
-          title="Examples"
-          open={sections.examples}
-          onToggle={() => toggleSection('examples')}
-        />
-        {sections.examples && (
-          <div className="min-h-0 overflow-y-auto pb-1">
-            {sortedExamples.map((e) => (
-              <button
-                key={e.file}
-                type="button"
-                onClick={() => openExample(e)}
-                className={cn(ROW, 'pl-5 hover:bg-sidebar-accent')}
-                title={e.description}
-              >
-                <BookOpen className="size-3.5 shrink-0 text-muted-foreground" />
-                <span className="truncate">{e.title}</span>
-                <DifficultyDots level={e.difficulty} className="ml-auto" />
-              </button>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
-import { BookOpen, FilePlus, FolderOpen, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { FilePlus, FolderOpen, X } from 'lucide-react';
+import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { clearPendingBreakpoints } from '../editor/breakpoints.ts';
@@ -9,7 +9,6 @@ import { useUi } from '../stores/ui.ts';
 import { isDirty, type Tab, useWorkspace } from '../stores/workspace.ts';
 import { type ActionDef, formatShortcut } from './actions.ts';
 import { usePlatform } from './context.ts';
-import { ExamplesGallery } from './examples/ExamplesGallery.tsx';
 
 function TabButton({
   tab,
@@ -67,13 +66,7 @@ function TabButton({
   );
 }
 
-function EmptyState({
-  actions,
-  onExamples,
-}: {
-  actions: Map<string, ActionDef>;
-  onExamples: () => void;
-}) {
+function EmptyState({ actions }: { actions: Map<string, ActionDef> }) {
   const isMac = usePlatform().app.platform === 'darwin';
   const run = (id: string) => void actions.get(id)?.run();
   const key = (id: string) => {
@@ -101,9 +94,6 @@ function EmptyState({
           <FolderOpen /> Open Folder…
           <span className="ml-auto text-muted-foreground text-xs">{key('file.openFolder')}</span>
         </Button>
-        <Button variant="secondary" size="sm" onClick={onExamples}>
-          <BookOpen /> Examples
-        </Button>
       </div>
     </div>
   );
@@ -116,7 +106,6 @@ export function EditorView({ actions }: { actions: Map<string, ActionDef> }) {
   const activate = useWorkspace((s) => s.activate);
   const setText = useWorkspace((s) => s.setText);
   const editorSettings = useSettings((s) => s.settings.editor);
-  const [examplesOpen, setExamplesOpen] = useState(false);
   const tab = tabs.find((t) => t.id === activeTab) ?? tabs[0];
 
   // Drop per-tab editor state (and pending breakpoints) once a tab is closed.
@@ -188,10 +177,9 @@ export function EditorView({ actions }: { actions: Map<string, ActionDef> }) {
             onChange={(text) => setText(tab.id, text)}
           />
         ) : (
-          <EmptyState actions={actions} onExamples={() => setExamplesOpen(true)} />
+          <EmptyState actions={actions} />
         )}
       </div>
-      <ExamplesGallery open={examplesOpen} onOpenChange={setExamplesOpen} />
     </div>
   );
 }
